@@ -171,6 +171,14 @@ h1,h2,h3{font-family:var(--esp-font-family-trueno-bold);font-weight:700;margin:0
 .who{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--esp-color-red);background:var(--esp-color-red-tint);border-radius:var(--esp-border-radius-extra-large);padding:3px 10px}
 .note{font-size:12.5px;color:var(--ink-3);margin:9px 0 0;padding-top:9px;border-top:1px solid var(--esp-grey-100)}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--esp-grey-100);border-radius:var(--esp-border-radius-small);padding:1px 5px}
+.mcp-intro{max-width:82ch;margin:0 0 4px;color:var(--ink-2);font-size:14.5px;line-height:1.6}
+.mcp-intro strong{color:var(--esp-color-primary)}
+.codebox{margin:14px 0 0;border:1px solid var(--esp-grey-300);border-radius:var(--esp-border-radius-medium);overflow:hidden;background:#1b1c1e}
+.codebox-h{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--esp-grey-400);background:#232426;padding:8px 14px;border-bottom:1px solid #333}
+.codebox pre{margin:0;padding:14px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;color:#e6e7e9}
+.codebox pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.copy-btn{margin-left:auto;font:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--esp-grey-400);background:none;border:1px solid #3a3b3d;border-radius:20px;padding:3px 10px;cursor:pointer}
+.copy-btn:hover{color:#fff;border-color:#555}
 
 .none{padding:44px 0;text-align:center;color:var(--ink-3)}
 .node.hide,.card.hide{display:none}
@@ -231,6 +239,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
       <a href="#s4">Design Win / MP</a>
       <a href="#faq">FAQ</a>
       <a href="#news">News</a>
+      <a href="#mcp">AI · MCP</a>
     </nav>
     <div class="find">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
@@ -541,6 +550,66 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
     </div></div></div>
   </section>
 
+  <section class="node" id="mcp">
+    <div class="dot">—</div>
+    <button class="head" aria-expanded="false" aria-controls="dmcp">
+      <span class="head-t">
+        <h2>Documentation Assistant (MCP)</h2>
+        <p>Connect an AI coding tool to Espressif's official documentation through the Model Context Protocol server, so questions are answered against the current docs from inside your own editor.</p>
+      </span>
+      <span class="tally">2</span>
+      <svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="drawer" id="dmcp"><div class="drawer-in">
+
+      <p class="mcp-intro"><strong>How this works.</strong> Espressif hosts an MCP server at <code>https://mcp.espressif.com/docs</code>. Add it to an MCP-capable client — Claude Code, Claude Desktop, Cursor — and that client can retrieve and cite official Espressif documentation while you work. The server is OAuth-authenticated: your client opens a browser to sign in on first connect and manages the token from then on.</p>
+
+      <div class="codebox">
+        <div class="codebox-h">Claude Code
+          <button class="copy-btn" type="button" data-copy="claude mcp add --transport http esp-docs https://mcp.espressif.com/docs">Copy</button>
+        </div>
+        <pre><code>claude mcp add --transport http esp-docs https://mcp.espressif.com/docs</code></pre>
+      </div>
+
+      <div class="codebox">
+        <div class="codebox-h">Claude Desktop / Cursor — mcpServers config
+          <button class="copy-btn" type="button" data-copy='{
+  "mcpServers": {
+    "esp-docs": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.espressif.com/docs"]
+    }
+  }
+}'>Copy</button>
+        </div>
+        <pre><code>{
+  "mcpServers": {
+    "esp-docs": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.espressif.com/docs"]
+    }
+  }
+}</code></pre>
+      </div>
+
+      <p class="mcp-intro" style="margin-top:16px"><strong>Why it isn't a chatbot on this page.</strong> The server requires OAuth and does not allow browser cross-origin calls, so a static site cannot query it directly without a backend and an LLM. Adding it to your own AI client is the supported, secure path — each engineer authenticates as themselves. If a live on-site assistant is ever needed, that would be a separate backend service that authenticates to this server and runs a model.</p>
+
+      <div class="grid">
+        <a class="card" href="https://developer.espressif.com" target="_blank" rel="noopener">
+          <span class="card-top"><span class="card-t">Developer Portal</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+          <p class="card-d">Espressif's developer hub, where the Documentation MCP server and its usage are announced and documented alongside tutorials and the engineering blog.</p>
+          <span class="card-f"><span class="who">Developer tooling</span><span class="pill">Portal</span></span>
+        </a>
+        <a class="card" href="https://modelcontextprotocol.io" target="_blank" rel="noopener">
+          <span class="card-top"><span class="card-t">Model Context Protocol</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+          <p class="card-d">The open standard behind the server — reference for supported clients, transports, and how MCP connects AI tools to external context and tools.</p>
+          <span class="card-f"><span class="pill">Reference</span></span>
+        </a>
+      </div>
+
+    </div></div>
+  </section>
+
   <p class="none" id="none" style="display:none">No resources match the current search.</p>
 </div>
 
@@ -633,6 +702,20 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
     });
   });
 
+  /* ---- copy buttons (MCP config) ---- */
+  document.querySelectorAll('.copy-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var txt = b.getAttribute('data-copy') || '';
+      var done = function(){ var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done, done);
+      } else {
+        var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+        ta.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); done();
+      }
+    });
+  });
+
   /* ---- scroll reveal ---- */
   if('IntersectionObserver' in window && !reduce){
     var io = new IntersectionObserver(function(entries){
@@ -682,19 +765,17 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 </script>
 
 <script type="importmap">
-{ "imports": { "three": "./three.module.min.js" } }
+{ "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
 <script type="module">
-/* Hero centrepiece — a procedurally modelled ESP32-WROOM module in WebGL.
-   Drag to rotate; scrolling through the hero turns and dollies it. Falls back
-   to the plain gradient hero if WebGL is unavailable, and holds a static pose
-   under prefers-reduced-motion.
-
-   To swap in the real STEP geometry: export it to glTF/GLB, vendor
-   three/examples GLTFLoader, and replace the buildModule() group with the
-   loaded scene — the lighting, environment, drag and scroll rig below all
-   still apply. */
+/* Hero centrepiece — the real ESP32-S3-WROOM-1, converted from the SolidWorks
+   STEP to glTF and loaded here. Drag to rotate; scrolling the hero turns and
+   dollies it. The STEP's flat CAD colours are re-mapped to PBR (metal shield,
+   gold pads/antenna, matte PCB), and the module marking is overlaid as a decal.
+   Falls back to the plain gradient hero if WebGL or the model is unavailable;
+   holds a static pose under prefers-reduced-motion. */
 import * as THREE from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 (function () {
   const canvas = document.getElementById('hero3d');
@@ -713,92 +794,114 @@ import * as THREE from 'three';
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
 
-  // soft procedural environment so the metal shield has something to reflect
+  // procedural environment so the metal has something to reflect
   scene.environment = (function () {
     const c = document.createElement('canvas'); c.width = 64; c.height = 64;
     const g = c.getContext('2d');
     const grd = g.createLinearGradient(0, 0, 0, 64);
-    grd.addColorStop(0, '#40444d'); grd.addColorStop(0.5, '#15161a'); grd.addColorStop(1, '#050506');
+    grd.addColorStop(0, '#42464f'); grd.addColorStop(0.5, '#15161a'); grd.addColorStop(1, '#050506');
     g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
     g.fillStyle = 'rgba(232,54,45,0.30)'; g.fillRect(0, 22, 64, 7);
     const t = new THREE.CanvasTexture(c);
-    t.mapping = THREE.EquirectangularReflectionMapping;
-    t.colorSpace = THREE.SRGBColorSpace;
+    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
     return t;
   })();
 
-  // lights: white key, brand-red rim, cool fill
   scene.add(new THREE.AmbientLight(0x8892a0, 0.5));
-  const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(3, 5, 4); scene.add(key);
+  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(3, 5, 4); scene.add(key);
   const rim = new THREE.DirectionalLight(0xE8362D, 1.7); rim.position.set(-4, 1.5, -3); scene.add(rim);
-  const fill = new THREE.DirectionalLight(0x88aaff, 0.5); fill.position.set(-3, -2, 2); scene.add(fill);
+  const fill = new THREE.DirectionalLight(0xaab2bd, 0.32); fill.position.set(-3, -2, 2); scene.add(fill);
 
-  // ---- textures ----
-  function shieldTexture() {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 340;
+  // shared PBR materials the flat STEP colours get re-mapped to
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0xced2d5, metalness: 0.9, roughness: 0.34, envMapIntensity: 1.15 });
+  const matGold  = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 1.0, roughness: 0.35, envMapIntensity: 1.25 });
+  const matPCB   = new THREE.MeshStandardMaterial({ color: 0x15171a, metalness: 0.25, roughness: 0.72 });
+
+  // ---- ESP32-S3-WROOM-1 shield marking (laser-etch look) ----
+  function markingTexture() {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 900;
     const g = c.getContext('2d');
-    const base = g.createLinearGradient(0, 0, 512, 340);
-    base.addColorStop(0, '#dadee1'); base.addColorStop(0.5, '#b7bcc0'); base.addColorStop(1, '#ced3d6');
-    g.fillStyle = base; g.fillRect(0, 0, 512, 340);
-    g.globalAlpha = 0.05;
-    for (let i = 0; i < 150; i++) { g.strokeStyle = i % 2 ? '#fff' : '#555'; const y = Math.random() * 340; g.beginPath(); g.moveTo(0, y); g.lineTo(512, y + (Math.random() * 2 - 1)); g.stroke(); }
-    g.globalAlpha = 1;
-    g.fillStyle = '#494d51'; g.textAlign = 'center';
-    g.font = '800 66px system-ui,Arial'; g.fillText('ESP32', 256, 152);
-    g.font = '600 27px system-ui,Arial'; g.fillText('ESPRESSIF', 256, 200);
-    g.fillStyle = '#5b5f63'; g.font = '400 18px system-ui,Arial'; g.fillText('FCC ID · IC · CE', 256, 248);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    return t;
-  }
-  function antennaTexture() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    const g = c.getContext('2d');
-    g.fillStyle = '#181a1d'; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = '#caa63a'; g.lineWidth = 11; g.lineJoin = 'round'; g.lineCap = 'round';
-    g.beginPath(); let x = 34, y = 128, up = true; g.moveTo(x, y);
-    for (let i = 0; i < 7; i++) { y = up ? 64 : 192; g.lineTo(x, y); x += 26; g.lineTo(x, y); up = !up; }
-    g.stroke();
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const ink = 'rgba(46,48,51,0.94)', soft = 'rgba(64,67,70,0.85)';
+    // Espressif signal mark
+    g.save(); g.translate(150, 150);
+    g.fillStyle = ink; g.beginPath(); g.arc(0, 34, 11, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = ink; g.lineWidth = 9; g.lineCap = 'round';
+    for (const r of [30, 52, 74]) { g.beginPath(); g.arc(-6, 40, r, -Math.PI * 0.52, 0.04); g.stroke(); }
+    g.restore();
+    // data-matrix
+    (function (x, y, s) {
+      const n = 12, cell = s / n; g.fillStyle = ink;
+      for (let i = 0; i < n; i++) { g.fillRect(x, y + i * cell, cell, cell); g.fillRect(x + i * cell, y + s - cell, cell, cell); }
+      for (let i = 0; i < n; i++) if (i % 2 === 0) { g.fillRect(x + i * cell, y, cell, cell); g.fillRect(x + s - cell, y + i * cell, cell, cell); }
+      for (let r = 1; r < n - 1; r++) for (let k = 1; k < n - 1; k++) if (Math.random() > 0.48) g.fillRect(x + k * cell, y + r * cell, cell, cell);
+    })(620, 90, 190);
+    g.textAlign = 'left'; g.fillStyle = ink;
+    g.font = '700 62px system-ui,Arial'; g.fillText('ESP32-S3', 300, 130);
+    g.font = '600 46px system-ui,Arial'; g.fillText('WROOM-1', 300, 188);
+    g.fillStyle = soft; g.font = '400 34px system-ui,Arial';
+    g.fillText('FCC ID: 2AC7Z-ESP32S3WROOM1', 130, 470);
+    g.fillText('IC: 21098-ESP32S3WROOM1', 130, 522);
+    g.fillStyle = ink; g.font = '700 40px system-ui,Arial'; g.fillText('CE', 130, 610);
+    g.fillStyle = soft; g.font = '400 30px system-ui,Arial'; g.fillText('MADE IN CHINA', 210, 606);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     return t;
   }
 
   // ---- model ----
   const mod = new THREE.Group();
-  const L = 2.5, Wd = 1.75, T = 0.12;
-
-  const pcbMat = new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.72, metalness: 0.18 });
-  mod.add(new THREE.Mesh(new THREE.BoxGeometry(L, T, Wd), pcbMat));
-
-  const canL = L * 0.66;
-  const metal = new THREE.MeshStandardMaterial({ color: 0xcfd3d6, roughness: 0.33, metalness: 0.92, envMapIntensity: 1.15 });
-  const top = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.82, map: shieldTexture(), envMapIntensity: 1.0 });
-  const shield = new THREE.Mesh(new THREE.BoxGeometry(canL, 0.24, Wd * 0.92), [metal, metal, top, metal, metal, metal]);
-  shield.position.set(-(L * 0.5 - canL * 0.5 - 0.03), T * 0.5 + 0.12, 0);
-  mod.add(shield);
-
-  const antLen = L - canL - 0.06;
-  const ant = new THREE.Mesh(new THREE.PlaneGeometry(antLen, Wd * 0.9),
-    new THREE.MeshStandardMaterial({ map: antennaTexture(), roughness: 0.5, metalness: 0.35 }));
-  ant.rotation.x = -Math.PI / 2;
-  ant.position.set(L * 0.5 - antLen * 0.5 - 0.03, T * 0.5 + 0.002, 0);
-  mod.add(ant);
-
-  const gold = new THREE.MeshStandardMaterial({ color: 0xcaa63a, roughness: 0.34, metalness: 1.0, envMapIntensity: 1.25 });
-  const padN = 14, padGeo = new THREE.BoxGeometry(0.07, T * 1.12, 0.11);
-  for (let i = 0; i < padN; i++) {
-    const x = -L * 0.5 + 0.16 + i * ((L - 0.32) / (padN - 1));
-    for (const s of [-1, 1]) { const p = new THREE.Mesh(padGeo, gold); p.position.set(x, 0, s * (Wd * 0.5)); mod.add(p); }
-  }
-  const endGeo = new THREE.BoxGeometry(0.11, T * 1.12, 0.07);
-  for (let j = 0; j < 5; j++) { const p = new THREE.Mesh(endGeo, gold); p.position.set(L * 0.5, 0, -Wd * 0.5 + 0.2 + j * ((Wd - 0.4) / 4)); mod.add(p); }
-
   scene.add(mod);
+  let ready = false, intro = 0;
+
+  new GLTFLoader().load('./models/esp32-s3-wroom1.glb', (gltf) => {
+    const root = gltf.scene;
+
+    // re-map flat CAD colours to PBR by hue/brightness
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const col = o.material && o.material.color ? o.material.color : new THREE.Color(0.5, 0.5, 0.5);
+      const lum = 0.299 * col.r + 0.587 * col.g + 0.114 * col.b;
+      const gold = col.r > col.b * 1.35 && col.g > col.b * 1.05 && col.r > 0.22;
+      const bluish = col.b > col.r * 1.15 && col.b > col.g * 1.05; // FR4 substrate the STEP tinted blue
+      o.material = gold ? matGold : (bluish ? matPCB : (lum > 0.34 ? matMetal : matPCB));
+    });
+
+    // lay flat (STEP thickness is along Z), centre, scale to the hero
+    root.rotation.x = -Math.PI / 2;
+    let box = new THREE.Box3().setFromObject(root);
+    const centre = box.getCenter(new THREE.Vector3());
+    root.position.set(-centre.x, -centre.y, -centre.z);
+
+    const inner = new THREE.Group(); inner.add(root); mod.add(inner);
+    box = new THREE.Box3().setFromObject(inner);
+    const size = box.getSize(new THREE.Vector3());
+    inner.scale.setScalar(2.6 / Math.max(size.x, size.z));
+
+    // marking decal on the shield top
+    box = new THREE.Box3().setFromObject(inner);
+    const w = box.max.x - box.min.x, d = box.max.z - box.min.z, topY = box.max.y;
+    const long = Math.max(w, d), short = Math.min(w, d);
+    const decal = new THREE.Mesh(
+      new THREE.PlaneGeometry(short * 0.9, long * 0.62),
+      new THREE.MeshStandardMaterial({ map: markingTexture(), transparent: true, roughness: 0.6, metalness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 })
+    );
+    decal.rotation.x = -Math.PI / 2;
+    // offset toward the shield end (away from the antenna); sign tuned to the model
+    const offset = long * 0.16 * (w >= d ? 1 : 1);
+    if (w >= d) { decal.rotation.z = Math.PI / 2; decal.position.set(offset, topY + 0.004, 0); }
+    else { decal.position.set(0, topY + 0.004, offset); }
+    mod.add(decal);
+
+    ready = true;
+  }, undefined, (err) => {
+    console.warn('[hero3d] model failed to load — leaving plain hero.', err);
+    canvas.style.display = 'none';
+  });
 
   // ---- layout ----
   let camZ = 4.6, baseScale = 1;
@@ -811,26 +914,22 @@ import * as THREE from 'three';
     baseScale = narrow ? 0.72 : 1;
     camera.position.set(0, 1.5, camZ);
     camera.lookAt(0, 0, 0);
-    // desktop: board sits right of the copy; mobile: lower, clear of the text
     mod.position.x = narrow ? 0.15 : Math.min(1.25, r.width / 1400 * 1.25);
     mod.position.y = narrow ? -1.15 : 0;
     camera.updateProjectionMatrix();
   }
 
-  // ---- interaction: drag to rotate ----
-  let targetYaw = -0.55, targetPitch = 0.5, yaw = targetYaw, pitch = targetPitch;
+  // ---- drag to rotate ----
+  let targetYaw = -0.6, targetPitch = 0.52, yaw = targetYaw, pitch = targetPitch;
   let dragging = false, lastX = 0, lastY = 0;
-  canvas.addEventListener('pointerdown', function (e) {
-    dragging = true; lastX = e.clientX; lastY = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', function (e) {
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     targetYaw += (e.clientX - lastX) * 0.008;
     targetPitch = Math.max(-0.15, Math.min(1.05, targetPitch + (e.clientY - lastY) * 0.006));
     lastX = e.clientX; lastY = e.clientY;
   });
-  function end() { dragging = false; }
+  const end = () => { dragging = false; };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
@@ -846,6 +945,7 @@ import * as THREE from 'three';
   // ---- loop ----
   let raf = null;
   function tick() {
+    if (ready && intro < 1) intro = Math.min(1, intro + 0.05);
     if (!dragging && !reduce) targetYaw += 0.003;
     const desiredYaw = targetYaw + scrollProg * Math.PI * 0.9;
     const desiredPitch = targetPitch + scrollProg * 0.5;
@@ -853,7 +953,8 @@ import * as THREE from 'three';
     pitch += (desiredPitch - pitch) * 0.08;
     mod.rotation.y = yaw;
     mod.rotation.x = pitch * 0.4;
-    mod.scale.setScalar(baseScale * (1 + scrollProg * 0.06));
+    const introScale = 0.85 + 0.15 * intro;
+    mod.scale.setScalar(baseScale * introScale * (1 + scrollProg * 0.06));
     camera.position.z = camZ - scrollProg * 0.4;
     renderer.render(scene, camera);
     raf = requestAnimationFrame(tick);
@@ -862,18 +963,10 @@ import * as THREE from 'three';
   function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
 
   resize(); onScroll();
-
-  if (reduce) {
-    yaw = targetYaw; pitch = targetPitch;
-    mod.rotation.y = yaw; mod.rotation.x = pitch * 0.4; mod.scale.setScalar(baseScale);
-    renderer.render(scene, camera);
-  } else {
-    start();
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (e) { e.isIntersecting ? start() : stop(); });
-      }, { threshold: 0 }).observe(hero);
-    }
+  start(); // keep rendering during load; reduced-motion still animates load-in then settles
+  if (reduce) setTimeout(() => { if (intro >= 1) stop(); }, 1200);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? start() : stop()); }, { threshold: 0 }).observe(hero);
   }
 })();
 </script>
