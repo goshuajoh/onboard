@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espressif Onboarding — Programme Stage Guide</title>
+
+<style>
+/* ============================================================
+   Brand faces, served from Espressif's own theme directory.
+   CORS is open (access-control-allow-origin: *), so these load
+   cross-origin. Repoint to internal hosting when deployed.
+   ============================================================ */
+@font-face{font-family:'Trueno';src:url('https://www.espressif.com/sites/all/themes/espressif/css/font/TruenoLt.woff') format('woff');font-weight:300;font-display:swap}
+@font-face{font-family:'Trueno';src:url('https://www.espressif.com/sites/all/themes/espressif/css/font/TruenoRg.woff') format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:'Trueno';src:url('https://www.espressif.com/sites/all/themes/espressif/css/font/TruenoSbd.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:'Trueno';src:url('https://www.espressif.com/sites/all/themes/espressif/css/font/TruenoBd.woff') format('woff');font-weight:900;font-display:swap}
+@font-face{font-family:'MaisonNeue';src:url('https://www.espressif.com/sites/all/themes/espressif/css/font/MaisonNeue-Light.woff') format('woff');font-weight:300;font-display:swap}
+@font-face{font-family:'MaisonNeue';src:url('https://www.espressif.com/sites/all/themes/espressif/css/font/MaisonNeue-Book.woff') format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:'MaisonNeue';src:url('https://www.espressif.com/sites/all/themes/espressif/css/font/MaisonNeue-Bold.woff') format('woff');font-weight:700;font-display:swap}
+
+/* ============================================================
+   Tokens lifted verbatim from new-espressif.css
+   ============================================================ */
+:root{
+  --esp-color-red:#E8362D;
+  --esp-color-red-dark:#D40924;
+  --esp-color-red-tint:#FCF1EB;
+  --esp-color-primary:#38393a;
+  --esp-color-blue:#1290D8;
+  --esp-color-white:#fff;
+  --esp-input-bg-color:#f3f3f3;
+  --esp-grey-50:#FAFBFC;
+  --esp-grey-100:#F4F4F4;
+  --esp-grey-300:#D2D2D2;
+  --esp-grey-400:#B9B9B9;
+  --esp-grey-500:#ADADAD;
+
+  --esp-border-radius-small:4px;
+  --esp-border-radius-base:6px;
+  --esp-border-radius-medium:8px;
+  --esp-border-radius-large:12px;
+  --esp-border-radius-extra-large:21px;
+  --esp-btn-height:40px;
+
+  --esp-font-family-trueno-bold:"Trueno","MaisonNeue",HelveticaNeueBold,Helvetica,Arial,sans-serif;
+  --esp-font-family-regular:"MaisonNeue","Trueno",HelveticaNeueRegular,Helvetica,Arial,sans-serif;
+
+  --ink-2:#5F6061;
+  --ink-3:#86888A;
+  --shadow:4px 4px 8px 1px rgba(0,0,0,.12);
+  --shadow-lift:8px 10px 24px 1px rgba(0,0,0,.16);
+  --wrap:1200px;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;background:var(--esp-color-white);color:var(--esp-color-primary);
+  font-family:var(--esp-font-family-regular);font-weight:500;
+  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:var(--esp-font-family-trueno-bold);font-weight:700;margin:0}
+:focus-visible{outline:2px solid var(--esp-color-red);outline-offset:3px}
+
+/* ---------------- header ---------------- */
+.hdr{position:sticky;top:0;z-index:80;background:var(--esp-color-white);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.hdr-in{max-width:var(--wrap);margin:0 auto;padding:0 32px;height:74px;display:flex;align-items:center;gap:32px}
+.brand{flex:none;display:flex;align-items:center}
+.brand svg{height:26px;width:auto;display:block}
+.hdr-nav{display:flex;gap:24px;flex:1;min-width:0}
+.hdr-nav a{font-size:15px;color:var(--ink-2);text-decoration:none;white-space:nowrap;padding:5px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.hdr-nav a:hover,.hdr-nav a.on{color:var(--esp-color-red);border-bottom-color:var(--esp-color-red)}
+.find{position:relative;flex:none;width:248px}
+.find input{width:100%;font:inherit;font-size:14px;color:var(--esp-color-primary);background:var(--esp-input-bg-color);border:1px solid transparent;border-radius:var(--esp-border-radius-extra-large);padding:9px 15px 9px 38px;transition:border-color .2s,background .2s}
+.find input:focus{background:var(--esp-color-white);border-color:var(--esp-grey-300)}
+.find input::placeholder{color:var(--esp-grey-500)}
+.find svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--esp-grey-500);fill:none;stroke-width:2;pointer-events:none}
+
+/* ---------------- hero ---------------- */
+.hero{position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(125% 95% at 80% 42%, rgba(232,54,45,.20), transparent 56%),
+             linear-gradient(180deg,#212123 0%,#161617 100%)}
+.hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;cursor:grab;touch-action:pan-y}
+.hero-canvas:active{cursor:grabbing}
+/* empty hero space passes pointer events through to the 3D canvas beneath;
+   only the actual controls stay interactive */
+.hero-in{position:relative;z-index:1;max-width:var(--wrap);margin:0 auto;padding:92px 32px 96px;pointer-events:none}
+.hero-in .btn{pointer-events:auto}
+/* keeps copy legible over the light shield: dark on the text side, clear over
+   the board. Horizontal on desktop (board is right), vertical on mobile (board
+   sits lower). pointer-events:none so drag still reaches the canvas. */
+.hero-scrim{position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(20,20,21,.92) 0%,rgba(20,20,21,.55) 33%,rgba(20,20,21,0) 60%)}
+@media (max-width:760px){
+  .hero-scrim{background:linear-gradient(180deg,rgba(20,20,21,.92) 0%,rgba(20,20,21,.62) 46%,rgba(20,20,21,.18) 80%,rgba(20,20,21,0) 93%)}
+}
+/* halo so small hero text stays legible if the board scrolls behind it;
+   invisible over the dark ground, subtle lift over the light shield */
+.hero .kicker,.hero p,.hero-stat b,.hero-stat span{text-shadow:0 1px 10px rgba(12,12,13,.55)}
+.kicker{display:inline-flex;align-items:center;gap:11px;font-size:12.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#fff;margin-bottom:22px}
+.kicker::before{content:"";width:28px;height:2px;background:var(--esp-color-red)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.07;letter-spacing:-.025em;font-weight:900;margin-bottom:22px;max-width:19ch;text-wrap:balance;color:#fff}
+.hero p{margin:0;max-width:64ch;font-size:18px;line-height:1.6;color:rgba(255,255,255,.72)}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.btn{font-family:inherit;font-size:15px;font-weight:700;height:var(--esp-btn-height);padding:0 24px;border-radius:var(--esp-border-radius-base);cursor:pointer;border:1px solid var(--esp-color-red);background:var(--esp-color-red);color:#fff;transition:background .2s,border-color .2s,transform .12s}
+.btn:hover{background:var(--esp-color-red-dark);border-color:var(--esp-color-red-dark)}
+.btn:active{transform:translateY(1px)}
+.btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.32)}
+.btn.alt:hover{border-color:#fff;background:rgba(255,255,255,.07)}
+.hero-stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:50px;padding-top:26px;border-top:1px solid rgba(255,255,255,.13)}
+.hero-stat{display:flex;flex-direction:column;gap:3px}
+.hero-stat b{font-family:var(--esp-font-family-trueno-bold);font-size:28px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.hero-stat span{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+
+/* ---------------- timeline ---------------- */
+.tl{max-width:var(--wrap);margin:0 auto;padding:44px 32px 90px;position:relative}
+.tl-track{position:absolute;left:calc(32px + 25px);top:60px;bottom:120px;width:2px;background:var(--esp-grey-300);border-radius:2px}
+.tl-fill{position:absolute;left:0;top:0;width:100%;height:0;background:var(--esp-color-red);border-radius:2px;transition:height .12s linear}
+
+.node{position:relative;padding-left:76px;margin-bottom:14px;
+  opacity:0;transform:translateY(26px);
+  transition:opacity .6s cubic-bezier(.2,.7,.3,1),transform .6s cubic-bezier(.2,.7,.3,1)}
+.node.in{opacity:1;transform:none}
+
+.dot{position:absolute;left:10px;top:16px;width:34px;height:34px;border-radius:50%;
+  background:var(--esp-color-white);border:2px solid var(--esp-grey-300);
+  display:grid;place-items:center;font-family:var(--esp-font-family-trueno-bold);
+  font-size:12px;font-weight:900;color:var(--esp-grey-500);
+  font-variant-numeric:tabular-nums;z-index:2;
+  transition:background .35s,border-color .35s,color .35s,transform .35s,box-shadow .35s}
+.node.lit .dot{background:var(--esp-color-red);border-color:var(--esp-color-red);color:#fff;transform:scale(1.12);box-shadow:0 0 0 7px var(--esp-color-red-tint)}
+.node.open .dot{background:var(--esp-color-red);border-color:var(--esp-color-red);color:#fff}
+
+.head{width:100%;text-align:left;background:var(--esp-color-white);border:1px solid var(--esp-grey-300);
+  border-radius:var(--esp-border-radius-large);padding:22px 24px;cursor:pointer;
+  display:flex;align-items:center;gap:18px;font:inherit;color:inherit;
+  transition:box-shadow .25s,border-color .25s,transform .25s}
+.head:hover{box-shadow:var(--shadow);border-color:transparent;transform:translateX(3px)}
+.node.open .head{box-shadow:var(--shadow);border-color:transparent}
+.head-t{flex:1;min-width:0}
+.head-t h2{font-size:21px;letter-spacing:-.015em;margin-bottom:4px;text-wrap:balance;transition:color .25s}
+.head:hover h2,.node.open .head h2{color:var(--esp-color-red)}
+.head-t p{margin:0;font-size:14.5px;color:var(--ink-3);max-width:82ch;line-height:1.55}
+.tally{flex:none;font-size:12px;font-weight:700;color:var(--ink-3);background:var(--esp-grey-100);border-radius:var(--esp-border-radius-extra-large);padding:3px 11px;font-variant-numeric:tabular-nums}
+.caret{flex:none;width:18px;height:18px;stroke:var(--esp-grey-500);fill:none;stroke-width:2.4;transition:transform .35s cubic-bezier(.2,.7,.3,1),stroke .25s}
+.node.open .caret{transform:rotate(180deg);stroke:var(--esp-color-red)}
+
+/* animated expand: 0fr -> 1fr is transitionable and needs no height maths */
+.drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.2,.7,.3,1)}
+.node.open .drawer{grid-template-rows:1fr}
+.drawer-in{overflow:hidden;min-height:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;padding:16px 0 10px}
+
+/* ---------------- cards ---------------- */
+.card{display:flex;flex-direction:column;background:var(--esp-color-white);
+  border:1px solid var(--esp-grey-300);border-radius:var(--esp-border-radius-large);
+  padding:20px 22px 18px;text-decoration:none;
+  opacity:0;transform:translateY(14px);
+  transition:opacity .44s ease,transform .44s cubic-bezier(.2,.7,.3,1),box-shadow .22s,border-color .22s}
+.node.open .card{opacity:1;transform:none}
+.card:hover{box-shadow:var(--shadow-lift);border-color:transparent}
+.card-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.card-t{flex:1;font-family:var(--esp-font-family-trueno-bold);font-size:16.5px;font-weight:700;color:var(--esp-color-red);letter-spacing:-.01em;line-height:1.35}
+.card-top svg{flex:none;width:17px;height:17px;margin-top:3px;stroke:var(--esp-color-red);fill:none;stroke-width:2;opacity:.4;transition:opacity .2s,transform .2s}
+.card:hover .card-top svg{opacity:1;transform:translate(3px,-3px)}
+.card-d{margin:0 0 14px;font-size:14px;line-height:1.6;color:var(--ink-2);flex:1}
+.card-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.pill{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--esp-grey-300);border-radius:var(--esp-border-radius-extra-large);padding:3px 10px}
+.who{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--esp-color-red);background:var(--esp-color-red-tint);border-radius:var(--esp-border-radius-extra-large);padding:3px 10px}
+.note{font-size:12.5px;color:var(--ink-3);margin:9px 0 0;padding-top:9px;border-top:1px solid var(--esp-grey-100)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--esp-grey-100);border-radius:var(--esp-border-radius-small);padding:1px 5px}
+
+.none{padding:44px 0;text-align:center;color:var(--ink-3)}
+.node.hide,.card.hide{display:none}
+
+.foot{max-width:var(--wrap);margin:0 auto;padding:0 32px 72px;color:var(--ink-3);font-size:13.5px}
+.foot p{max-width:82ch;margin:0}
+.foot strong{color:var(--esp-color-primary)}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  .node{opacity:1;transform:none}
+  .card{opacity:1;transform:none}
+}
+
+@media (max-width:900px){
+  .hdr-nav{display:none}
+  .find{flex:1;width:auto}
+  .hdr-in,.hero,.tl,.foot{padding-left:18px;padding-right:18px}
+  .tl-track{left:calc(18px + 13px)}
+  .node{padding-left:56px}
+  .dot{left:-1px;top:16px;width:28px;height:28px;font-size:11px}
+  .grid{grid-template-columns:1fr}
+  .head{padding:18px 18px;gap:12px}
+  .head-t h2{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#top" aria-label="Espressif">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116.84 21.04" role="img" aria-label="Espressif">
+        <g fill="#e7352c">
+          <path d="M6.93,15.65a1.48,1.48,0,1,1-1.48-1.48,1.48,1.48,0,0,1,1.48,1.48"/>
+          <path d="M19.84,14.11a15.34,15.34,0,0,0-13-13A9.73,9.73,0,0,0,4.69,2.66V4.09A12.18,12.18,0,0,1,16.86,16.25h1.43a10.25,10.25,0,0,0,1.55-2.14"/>
+          <path d="M21,9.62A9.62,9.62,0,0,0,11.33,0c-.34,0-.67,0-1,.05l-.22.64A16.55,16.55,0,0,1,20.25,10.82l.64-.23c0-.32.06-.64.06-1"/>
+          <path d="M11.44,21A11.44,11.44,0,0,1,0,9.61,11.36,11.36,0,0,1,3.35,1.52L4,2.13a10.56,10.56,0,0,0,0,15,10.56,10.56,0,0,0,15,0l.61.61A11.35,11.35,0,0,1,11.44,21"/>
+          <path d="M11.31,16.91A6.65,6.65,0,0,0,8.7,11,6.51,6.51,0,0,0,5.35,9.64.61.61,0,0,1,4.82,9a.59.59,0,0,1,.65-.54,7.85,7.85,0,0,1,7,8.58,6.85,6.85,0,0,1-.26,1.35l1.74.49a9.66,9.66,0,0,0,1.5-.57,10.64,10.64,0,0,0,.19-2.05A11,11,0,0,0,6.31,5.4a4.84,4.84,0,0,0-1.75,0A3.81,3.81,0,0,0,2.67,6.57a3.74,3.74,0,0,0,1.67,6,8.66,8.66,0,0,0,.94.17h0a3.51,3.51,0,0,1,2.92,3.46,3.47,3.47,0,0,1-.56,1.89l1.2.77a8.91,8.91,0,0,0,1.8.3,6.58,6.58,0,0,0,.66-2.3"/>
+        </g>
+        <g fill="#333">
+          <rect x="104.18" y="3.17" width="2.21" height="14.7"/>
+          <path d="M68.39,11.73a2.51,2.51,0,0,0,1.46-2.41V5.81a2.64,2.64,0,0,0-.78-1.95,2.6,2.6,0,0,0-1.78-.7H60.91V17.89h2.22V12H65.4a2,2,0,0,1,2,1.74l.87,4.17h2.42L69.75,14a3,3,0,0,0-1.36-2.22M63.13,5.24v0h3.8a.75.75,0,0,1,.71.84v3a.75.75,0,0,1-.71.84h-3.8Z"/>
+          <path d="M29.09,3.87a2.67,2.67,0,0,0-.78,2v9.4a2.64,2.64,0,0,0,.78,1.95,2.62,2.62,0,0,0,1.78.7h6V15.82h-5.6a.76.76,0,0,1-.72-.84V11.2H36V9.14H30.52V6.08a.76.76,0,0,1,.72-.84h5.6V3.17h-6a2.66,2.66,0,0,0-1.78.7"/>
+          <path d="M111.24,5.24h5.6V3.17h-6a2.66,2.66,0,0,0-1.78.7,2.71,2.71,0,0,0-.78,2v12h2.21V11.2H116V9.14h-5.52V6.08a.76.76,0,0,1,.72-.84"/>
+          <path d="M45.2,9.14H41.77A.79.79,0,0,1,41,8.35V6.08a.75.75,0,0,1,.71-.84H47.2V3.17H41.33a2.66,2.66,0,0,0-1.78.7,2.67,2.67,0,0,0-.78,2V8.88a2.59,2.59,0,0,0,2.58,2.59h3.44a.79.79,0,0,1,.79.79V15a.76.76,0,0,1-.72.84H38.77v2.07h6.46a2.55,2.55,0,0,0,2.56-2.66v-3.5A2.58,2.58,0,0,0,45.2,9.14"/>
+          <path d="M72.65,3.87a2.67,2.67,0,0,0-.78,2v9.4a2.64,2.64,0,0,0,.78,1.95,2.62,2.62,0,0,0,1.78.7h6V15.82h-5.6a.75.75,0,0,1-.71-.84V11.2h5.51V9.14H74.08V6.08a.75.75,0,0,1,.71-.84h5.6V3.17h-6a2.66,2.66,0,0,0-1.78.7"/>
+          <path d="M88.76,9.14H85.33a.79.79,0,0,1-.79-.79V6.08a.75.75,0,0,1,.71-.84h5.51V3.17H84.88a2.64,2.64,0,0,0-1.77.7,2.67,2.67,0,0,0-.78,2V8.88a2.58,2.58,0,0,0,2.58,2.59h3.43a.79.79,0,0,1,.79.79V15a.75.75,0,0,1-.71.84H82.33v2.07h6.46a2.6,2.6,0,0,0,1.77-.71,2.63,2.63,0,0,0,.79-2v-3.5a2.58,2.58,0,0,0-2.59-2.58"/>
+          <path d="M99.6,9.14H96.17a.79.79,0,0,1-.79-.79V6.08a.75.75,0,0,1,.71-.84h5.51V3.17H95.73a2.66,2.66,0,0,0-1.78.7,2.67,2.67,0,0,0-.78,2V8.88a2.59,2.59,0,0,0,2.58,2.59h3.44a.79.79,0,0,1,.79.79V15a.76.76,0,0,1-.72.84H93.17v2.07h6.46a2.55,2.55,0,0,0,2.56-2.66v-3.5A2.58,2.58,0,0,0,99.6,9.14"/>
+          <path d="M56.48,3.16H49.79V17.89H52V12.17h4.48a2.57,2.57,0,0,0,1.77-.7,2.63,2.63,0,0,0,.79-2V5.81a2.65,2.65,0,0,0-.79-1.95,2.57,2.57,0,0,0-1.77-.7m.34,6.11a.75.75,0,0,1-.71.84H52V5.22h4.11a.75.75,0,0,1,.71.84Z"/>
+        </g>
+      </svg>
+    </a>
+    <nav class="hdr-nav" id="nav">
+      <a href="#s1">Selection</a>
+      <a href="#s2">Sample Evaluation</a>
+      <a href="#s3">Design-In</a>
+      <a href="#s4">Design Win / MP</a>
+      <a href="#faq">FAQ</a>
+      <a href="#news">News</a>
+    </nav>
+    <div class="find">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <input id="q" type="search" placeholder="Search all resources…" autocomplete="off" aria-label="Search resources">
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <canvas class="hero-canvas" id="hero3d" aria-hidden="true"></canvas>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="hero-in">
+    <span class="kicker">Internal onboarding</span>
+    <h1>The Espressif resource set, sequenced by programme stage.</h1>
+    <p>Official documentation, tooling and services mapped to the phase a programme currently occupies — from portfolio assessment through volume manufacture. Each entry states the specifications and documentation it contains, so the correct source is identified without repeated navigation.</p>
+    <div class="acts">
+      <button class="btn" id="toggle">Expand all stages</button>
+    </div>
+    <div class="hero-stats">
+      <span class="hero-stat"><b>4</b><span>Programme phases</span></span>
+      <span class="hero-stat"><b>6</b><span>Reference stages</span></span>
+      <span class="hero-stat"><b>31</b><span>Curated resources</span></span>
+    </div>
+  </div>
+</section>
+
+<div class="tl" id="tl">
+  <div class="tl-track"><div class="tl-fill" id="fill"></div></div>
+
+  <!-- ===================== 01 ===================== -->
+  <section class="node" id="s1">
+    <div class="dot">01</div>
+    <button class="head" aria-expanded="false" aria-controls="d1">
+      <span class="head-t">
+        <h2>Product Selection, Evaluation &amp; RFI</h2>
+        <p>Portfolio assessment and part shortlisting. Establishes wireless protocol requirements, IO and memory budgets, package constraints, operating temperature range and supply-continuity commitments prior to design commitment.</p>
+      </span>
+      <span class="tally">7</span>
+      <svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="drawer" id="d1"><div class="drawer-in"><div class="grid">
+
+      <a class="card" href="https://products.espressif.com/#/" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Product Selector</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Parametric search across the full SoC and module portfolio. Filter criteria include wireless protocol support (Wi-Fi 4 and Wi-Fi 6, Bluetooth LE, Thread, Zigbee), core architecture and clock frequency, integrated flash and PSRAM, GPIO count, ADC and DAC channels, peripheral interfaces (SPI, I²C, I²S, UART, USB, SDIO, Ethernet, TWAI), package type and dimensions, and operating temperature range. Supports side-by-side comparison and indicates lifecycle status per part number.</p>
+        <span class="card-f"><span class="who">Entry point</span><span class="pill">Tool</span></span>
+      </a>
+
+      <a class="card" href="https://products.espressif.com/api/user/file/Espressif_SoC_Product_Portfolio.pdf" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">SoC Product Portfolio</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Consolidated portfolio overview presenting every SoC and module family with core configuration, radio capability, memory and peripheral complement in comparable form. Suitable for inclusion in RFQ packages and for distribution to stakeholders who require a summary rather than parametric search.</p>
+        <span class="card-f"><span class="who">Procurement</span><span class="pill">PDF</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/support/documents/technical-documents?keys=&amp;field_download_document_type_tid%5B%5D=510" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Datasheets</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Device-level electrical specifications: pinout and pin multiplexing, absolute maximum ratings, recommended operating conditions, current consumption by power mode, RF transmit power and receive sensitivity, package dimensions and recommended land pattern, ordering part numbers, moisture sensitivity level and reflow profile.</p>
+        <span class="card-f"><span class="who">Hardware · EMS</span><span class="pill">Docs</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/products/longevity-commitment" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Longevity Commitment</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Published availability guarantees by part number. Provides the supply-continuity basis for product lifecycle planning, customer commitments and end-of-life forecasting, and is a standard requirement in industrial and infrastructure procurement review.</p>
+        <span class="card-f"><span class="who">Procurement</span><span class="pill">Policy</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/support/services#hardware-rf" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Hardware &amp; RF Design Services</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Schematic and layout review, RF performance measurement and antenna tuning support provided by Espressif engineering. Engagement prior to fabrication identifies keepout and power-integrity issues at design-review cost rather than at board respin cost.</p>
+        <span class="card-f"><span class="who">Hardware</span><span class="pill">Service</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/sites/default/files/iso/ISO_9001_Certificate.pdf" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">ISO 9001 Certificate</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Quality management system certification. Standard supporting documentation for supplier qualification, vendor onboarding submissions and customer quality audit responses.</p>
+        <span class="card-f"><span class="who">Quality</span><span class="pill">PDF</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com.cn" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Espressif China</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">China-region corporate site. Hosts region-specific documentation and commercial information, and may list development kit availability in advance of the international site.</p>
+        <span class="card-f"><span class="pill">Site</span></span>
+      </a>
+
+    </div></div></div>
+  </section>
+
+  <!-- ===================== 02 ===================== -->
+  <section class="node" id="s2">
+    <div class="dot">02</div>
+    <button class="head" aria-expanded="false" aria-controls="d2">
+      <span class="head-t">
+        <h2>Sample Evaluation</h2>
+        <p>Validation of programme-critical assumptions on Espressif reference hardware in advance of schematic capture — RF range and link margin, current consumption profile, peripheral interfacing and data throughput.</p>
+      </span>
+      <span class="tally">4</span>
+      <svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="drawer" id="d2"><div class="drawer-in"><div class="grid">
+
+      <a class="card" href="https://www.espressif.com.cn/en/products/devkits" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Development Kits</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Evaluation hardware by SoC family, with on-board capability stated per board — USB-JTAG debug, PSRAM population, camera and display headers, battery connectors — together with distribution channels. Kit selection should correspond to the part shortlisted in the preceding stage.</p>
+        <span class="card-f"><span class="who">Entry point</span><span class="pill">Products</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/support/download/documents/development-board" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Development Board Documents</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Schematics, PCB layout, mechanical dimensions and bill of materials for the development kit range. Constitutes the reference basis for adapting evaluation hardware into a production design.</p>
+        <span class="card-f"><span class="who">Hardware</span><span class="pill">Docs</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/support/download/documents/development-board?keys=&amp;field_download_document_type_tid%5B%5D=963" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Board User Guides</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Board-level configuration detail: strapping and jumper settings, power source selection, header pinout assignment and documented operating limitations. The preceding library filtered to user guide documents.</p>
+        <span class="card-f"><span class="pill">Docs</span></span>
+      </a>
+
+      <a class="card" href="https://github.com/espressif/esp-dev-kits" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">esp-dev-kits Repository</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Source hardware design files — schematic PDFs, PCB source files, bills of materials and 3D models. Provides the reference implementation for power distribution and RF routing as executed by Espressif engineering.</p>
+        <span class="card-f"><span class="who">Hardware</span><span class="pill">GitHub</span></span>
+      </a>
+
+    </div></div></div>
+  </section>
+
+  <!-- ===================== 03 ===================== -->
+  <section class="node" id="s3">
+    <div class="dot">03</div>
+    <button class="head" aria-expanded="false" aria-controls="d3">
+      <span class="head-t">
+        <h2>Design-In</h2>
+        <p>Concurrent firmware and hardware development. The longest phase of the programme and the origin of the majority of technical escalations — predominantly power-supply design, antenna clearance, and framework version migration.</p>
+      </span>
+      <span class="tally">12</span>
+      <svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="drawer" id="d3"><div class="drawer-in"><div class="grid">
+
+      <a class="card" href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/index.html" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">ESP-IDF Getting Started</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Toolchain installation for Windows, macOS and Linux, IDE integration for VS Code and Eclipse, and the build, flash and monitor workflow. States target support by ESP-IDF version — confirm before fixing a release branch for the programme.</p>
+        <span class="card-f"><span class="who">Entry point</span><span class="pill">Docs</span></span>
+      </a>
+
+      <a class="card" href="https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/index.html" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Hardware Design Guidelines</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Power supply and decoupling requirements, PCB stack-up guidance, antenna keepout and clearance rules, crystal selection, ESD protection and thermal considerations, including module land patterns. The majority of field RF performance failures are attributable to requirements specified in this document.</p>
+        <span class="card-f"><span class="who">Hardware</span><span class="pill">Docs</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/support/documents/technical-documents?keys=technical+reference" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Technical Reference Manuals</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Register maps, peripheral operation, memory map, interrupt matrix, clock tree and DMA architecture. Where the datasheet defines pin function, the reference manual defines the behaviour of the peripheral driving it.</p>
+        <span class="card-f"><span class="who">Firmware</span><span class="pill">Docs</span></span>
+      </a>
+
+      <a class="card" href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/migration-guides/index.html" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">ESP-IDF Migration Guides</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Breaking API and Kconfig changes between ESP-IDF major versions, with corresponding code examples. Review prior to scheduling a framework upgrade so that effort can be estimated rather than discovered.</p>
+        <span class="card-f"><span class="who">Firmware</span><span class="pill">Docs</span></span>
+        <p class="note">Source URL cleaned — the supplied link routed via a Google redirect.</p>
+      </a>
+
+      <a class="card" href="https://components.espressif.com" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">ESP Component Registry</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Managed component distribution via <code>idf_component.yml</code>, covering sensor and display drivers, protocol stacks and peripheral libraries with declared version constraints — providing dependency traceability in place of vendored source copies.</p>
+        <span class="card-f"><span class="who">Firmware</span><span class="pill">Registry</span></span>
+      </a>
+
+      <a class="card" href="https://github.com/espressif/kicad-libraries/tree/main" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">KiCad Libraries</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Official schematic symbols, PCB footprints and 3D models for Espressif devices and modules. Eliminates transcription error between published datasheet and captured schematic.</p>
+        <span class="card-f"><span class="who">Hardware</span><span class="pill">GitHub</span></span>
+      </a>
+
+      <a class="card" href="https://developer.espressif.com" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Developer Portal</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Technical tutorials, engineering publications, and the Espressif Documentation MCP server for integration of official documentation into internal AI tooling.</p>
+        <span class="card-f"><span class="pill">Portal</span></span>
+      </a>
+
+      <a class="card" href="https://esp32.com" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">ESP32 Forum</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Community support channel with extensive searchable history spanning firmware, hardware and RF topics. Search prior to posting — the majority of design-in queries have established answers.</p>
+        <span class="card-f"><span class="pill">Community</span></span>
+      </a>
+
+      <a class="card" href="https://docs.espressif.com/projects/esptool/en/latest/esp32/" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">esptool</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Command-line utility for flash programming, erase, MAC address readout, flash identification and eFuse operations. eFuse writes are irreversible; review the relevant documentation and rehearse on sacrificial units before applying to qualified hardware.</p>
+        <span class="card-f"><span class="who">Firmware</span><span class="pill">Tool</span></span>
+      </a>
+
+      <a class="card" href="https://docs.espressif.com/projects/esp-test-tools/en/latest/esp32/development_stage/index.html" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Test Tools — Development Stage</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">RF performance measurement and certification pre-compliance utilities for bring-up, enabling identification of conformance issues in-house rather than during a scheduled test-house engagement.</p>
+        <span class="card-f"><span class="who">Hardware · Test</span><span class="pill">Tool</span></span>
+      </a>
+
+      <a class="card" href="https://docs.espressif.com/projects/esp-test-tools/en/latest/esp32/production_stage/tools/flash_download_tool.html" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Flash Download Tool</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Windows graphical programming utility supporting multi-device parallel operation for production line use. Provides continuity of tooling from engineering bench through to contract manufacture.</p>
+        <span class="card-f"><span class="who">EMS · Production</span><span class="pill">Tool</span></span>
+        <p class="note">Listed twice in the supplied set — consolidated to a single entry.</p>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/support/download/at" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">ESP-AT Firmware</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Pre-built AT command firmware images and supported module listing, for architectures in which a host processor executes the application and the Espressif device operates as a communications controller. Requires no ESP-IDF toolchain.</p>
+        <span class="card-f"><span class="pill">Firmware</span></span>
+      </a>
+
+    </div></div></div>
+  </section>
+
+  <!-- ===================== 04 ===================== -->
+  <section class="node" id="s4">
+    <div class="dot">04</div>
+    <button class="head" aria-expanded="false" aria-controls="d4">
+      <span class="head-t">
+        <h2>Design Win / Pilot Production / Mass Production</h2>
+        <p>Design frozen and transitioning through pilot build into volume manufacture. Risk exposure shifts from internally initiated change to supply-side change — silicon revisions, process and packaging changes, and end-of-life notification.</p>
+      </span>
+      <span class="tally">4</span>
+      <svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="drawer" id="d4"><div class="drawer-in"><div class="grid">
+
+      <a class="card" href="https://www.espressif.com/en/support/documents/certificates" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Certificates</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Module-level regulatory certification records covering FCC, CE/RED, IC, MIC, SRRC, KC, RCM and NCC, together with Bluetooth SIG qualification and Wi-Fi Alliance listings. Required for the integrator's own technical construction file. Modular approval is inherited only where the stated integration conditions are observed in full.</p>
+        <span class="card-f"><span class="who">Compliance</span><span class="pill">Certs</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/support/documents/pcns" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Product Change Notices</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Formal notification of die revision, packaging, process and end-of-life changes with associated effective dates. Subscription should be assigned to a named owner within quality or procurement; unactioned notices typically surface as production interruption.</p>
+        <span class="card-f"><span class="who">Quality · Procurement</span><span class="pill">Notices</span></span>
+      </a>
+
+      <a class="card" href="https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32/index.html" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Chip Errata</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Documented silicon anomalies by device revision, with impact assessment and software workaround where applicable. Re-review at each ESP-IDF version change, as workaround implementation status varies between framework releases.</p>
+        <span class="card-f"><span class="who">Firmware · Quality</span><span class="pill">Docs</span></span>
+      </a>
+
+      <a class="card" href="https://docs.espressif.com/projects/esp-packaging/en/latest/esp32s3/index.html" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Packaging Information</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Tape and reel dimensions, reel and tray quantities, carton specifications, moisture sensitivity level classification, baking requirements and reflow profile. Required by the contract manufacturer alongside the bill of materials. Linked for ESP32-S3; substitute the device identifier in the URL for other families.</p>
+        <span class="card-f"><span class="who">EMS · Production</span><span class="pill">Docs</span></span>
+      </a>
+
+    </div></div></div>
+  </section>
+
+  <!-- ===================== standing ===================== -->
+  <section class="node" id="faq">
+    <div class="dot">—</div>
+    <button class="head" aria-expanded="false" aria-controls="dfaq">
+      <span class="head-t">
+        <h2>Technical FAQ</h2>
+        <p>Applicable throughout the programme rather than at a single stage. First-line reference prior to escalation to community or support channels.</p>
+      </span>
+      <span class="tally">1</span>
+      <svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="drawer" id="dfaq"><div class="drawer-in"><div class="grid">
+      <a class="card" href="https://docs.espressif.com/projects/esp-faq/en/latest/" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">ESP-FAQ</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Recurring technical issues documented by subsystem — Wi-Fi, Bluetooth, flash and partitioning, power management and sleep modes, peripherals and build system. Compiled from cases received through official support channels.</p>
+        <span class="card-f"><span class="pill">Docs</span></span>
+      </a>
+    </div></div></div>
+  </section>
+
+  <section class="node" id="news">
+    <div class="dot">—</div>
+    <button class="head" aria-expanded="false" aria-controls="dnews">
+      <span class="head-t">
+        <h2>Product &amp; Technical Announcements</h2>
+        <p>Also applicable throughout. New device introductions and ESP-IDF releases can retroactively affect selection decisions taken during the first stage; standing subscription is advised for programme and procurement leads.</p>
+      </span>
+      <span class="tally">3</span>
+      <svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="drawer" id="dnews"><div class="drawer-in"><div class="grid">
+
+      <a class="card" href="https://medium.com/the-esp-journal" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">The ESP Journal</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Engineering publications authored by the silicon and framework teams. Greater technical depth than corporate announcements, and typically ahead of formal documentation releases.</p>
+        <span class="card-f"><span class="pill">Publication</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/company/newsroom/news" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Newsroom</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Product introductions, certification milestones, partnership announcements and corporate communications.</p>
+        <span class="card-f"><span class="pill">News</span></span>
+      </a>
+
+      <a class="card" href="https://www.espressif.com/en/company/newsroom/newsletter" target="_blank" rel="noopener">
+        <span class="card-top"><span class="card-t">Newsletter</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></span>
+        <p class="card-d">Periodic email distribution of the above. Recommended for stakeholders who require notification rather than active monitoring.</p>
+        <span class="card-f"><span class="pill">Email</span></span>
+      </a>
+
+    </div></div></div>
+  </section>
+
+  <p class="none" id="none" style="display:none">No resources match the current search.</p>
+</div>
+
+<footer class="foot">
+  <p><strong>Document control.</strong> The Espressif device portfolio, ESP-IDF support policy and applicable certification requirements are revised independently of this page. This guide functions as a navigation index; the linked source is authoritative in all cases.</p>
+</footer>
+
+<!-- Kapa.ai documentation assistant removed: the public esp-en website-id is
+     domain-locked to espressif.com (its hCaptcha sitekey rejects other origins),
+     so it cannot answer questions from this deployment. To add an assistant
+     later, drop in a Kapa website-id valid for this domain — see kapa/README.md. -->
+
+<script>
+(function(){
+  var nodes  = [].slice.call(document.querySelectorAll('.node'));
+  var navs   = [].slice.call(document.querySelectorAll('#nav a'));
+  var q      = document.getElementById('q');
+  var none   = document.getElementById('none');
+  var toggle = document.getElementById('toggle');
+  var ask    = document.getElementById('ask');
+  var fill   = document.getElementById('fill');
+  var tl     = document.getElementById('tl');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- expand / collapse, with staggered card entrance ---- */
+  function setOpen(node, open){
+    node.classList.toggle('open', open);
+    node.querySelector('.head').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(open) stagger(node);
+  }
+
+  function stagger(node){
+    var cards = node.querySelectorAll('.card:not(.hide)');
+    for(var i=0;i<cards.length;i++){
+      cards[i].style.transitionDelay = reduce ? '0ms' : (40 + i*38) + 'ms';
+    }
+  }
+
+  nodes.forEach(function(node){
+    node.querySelector('.head').addEventListener('click', function(){
+      setOpen(node, !node.classList.contains('open'));
+    });
+  });
+
+  toggle.addEventListener('click', function(){
+    var anyClosed = nodes.some(function(n){ return !n.classList.contains('open'); });
+    nodes.forEach(function(n){ setOpen(n, anyClosed); });
+    toggle.textContent = anyClosed ? 'Collapse all stages' : 'Expand all stages';
+  });
+
+  /* ---- search ---- */
+  q.addEventListener('input', function(){
+    var t = q.value.trim().toLowerCase(), total = 0;
+
+    nodes.forEach(function(node){
+      var cards = [].slice.call(node.querySelectorAll('.card')), shown = 0;
+
+      cards.forEach(function(c){
+        var hit = !t || c.textContent.toLowerCase().indexOf(t) !== -1;
+        c.classList.toggle('hide', !hit);
+        if(hit) shown++;
+      });
+
+      // a stage whose own heading matches keeps its full card set
+      if(t && shown === 0 &&
+         node.querySelector('.head-t').textContent.toLowerCase().indexOf(t) !== -1){
+        cards.forEach(function(c){ c.classList.remove('hide'); });
+        shown = cards.length;
+      }
+
+      node.classList.toggle('hide', shown === 0);
+      node.querySelector('.tally').textContent = shown;
+      if(t && shown) setOpen(node, true);
+      total += shown;
+    });
+
+    none.style.display = total ? 'none' : 'block';
+
+    if(!t){
+      nodes.forEach(function(n){
+        n.querySelector('.tally').textContent = n.querySelectorAll('.card').length;
+      });
+    }
+  });
+
+  navs.forEach(function(a){
+    a.addEventListener('click', function(){
+      var n = document.querySelector(a.getAttribute('href'));
+      if(n && n.classList.contains('node')) setOpen(n, true);
+    });
+  });
+
+  /* ---- scroll reveal ---- */
+  if('IntersectionObserver' in window && !reduce){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: .12 });
+    nodes.forEach(function(n){ io.observe(n); });
+  } else {
+    nodes.forEach(function(n){ n.classList.add('in'); });
+  }
+
+  /* ---- spine fill + active dot + nav highlight ---- */
+  function sync(){
+    var r = tl.getBoundingClientRect();
+    var mid = window.innerHeight * 0.42;
+    var prog = (mid - r.top) / r.height;
+    fill.style.height = Math.max(0, Math.min(1, prog)) * 100 + '%';
+
+    var best = null, bestD = Infinity;
+    nodes.forEach(function(n){
+      if(n.classList.contains('hide')) return;
+      var d = Math.abs(n.getBoundingClientRect().top - mid);
+      n.classList.remove('lit');
+      if(d < bestD){ bestD = d; best = n; }
+    });
+    if(best){
+      best.classList.add('lit');
+      navs.forEach(function(a){
+        a.classList.toggle('on', a.getAttribute('href') === '#' + best.id);
+      });
+    }
+  }
+
+  var tick = false;
+  addEventListener('scroll', function(){
+    if(tick) return;
+    tick = true;
+    requestAnimationFrame(function(){ sync(); tick = false; });
+  }, { passive:true });
+  addEventListener('resize', sync, { passive:true });
+
+  setOpen(nodes[0], true);
+  nodes[0].classList.add('in');
+  sync();
+})();
+</script>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module">
+/* Hero centrepiece — a procedurally modelled ESP32-WROOM module in WebGL.
+   Drag to rotate; scrolling through the hero turns and dollies it. Falls back
+   to the plain gradient hero if WebGL is unavailable, and holds a static pose
+   under prefers-reduced-motion.
+
+   To swap in the real STEP geometry: export it to glTF/GLB, vendor
+   three/examples GLTFLoader, and replace the buildModule() group with the
+   loaded scene — the lighting, environment, drag and scroll rig below all
+   still apply. */
+import * as THREE from 'three';
+
+(function () {
+  const canvas = document.getElementById('hero3d');
+  const hero = document.getElementById('top');
+  if (!canvas || !hero) return;
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    console.warn('[hero3d] WebGL unavailable — leaving plain hero.', e);
+    canvas.style.display = 'none';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+
+  // soft procedural environment so the metal shield has something to reflect
+  scene.environment = (function () {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 64);
+    grd.addColorStop(0, '#40444d'); grd.addColorStop(0.5, '#15161a'); grd.addColorStop(1, '#050506');
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = 'rgba(232,54,45,0.30)'; g.fillRect(0, 22, 64, 7);
+    const t = new THREE.CanvasTexture(c);
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+
+  // lights: white key, brand-red rim, cool fill
+  scene.add(new THREE.AmbientLight(0x8892a0, 0.5));
+  const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(3, 5, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xE8362D, 1.7); rim.position.set(-4, 1.5, -3); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0x88aaff, 0.5); fill.position.set(-3, -2, 2); scene.add(fill);
+
+  // ---- textures ----
+  function shieldTexture() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 340;
+    const g = c.getContext('2d');
+    const base = g.createLinearGradient(0, 0, 512, 340);
+    base.addColorStop(0, '#dadee1'); base.addColorStop(0.5, '#b7bcc0'); base.addColorStop(1, '#ced3d6');
+    g.fillStyle = base; g.fillRect(0, 0, 512, 340);
+    g.globalAlpha = 0.05;
+    for (let i = 0; i < 150; i++) { g.strokeStyle = i % 2 ? '#fff' : '#555'; const y = Math.random() * 340; g.beginPath(); g.moveTo(0, y); g.lineTo(512, y + (Math.random() * 2 - 1)); g.stroke(); }
+    g.globalAlpha = 1;
+    g.fillStyle = '#494d51'; g.textAlign = 'center';
+    g.font = '800 66px system-ui,Arial'; g.fillText('ESP32', 256, 152);
+    g.font = '600 27px system-ui,Arial'; g.fillText('ESPRESSIF', 256, 200);
+    g.fillStyle = '#5b5f63'; g.font = '400 18px system-ui,Arial'; g.fillText('FCC ID · IC · CE', 256, 248);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  }
+  function antennaTexture() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#181a1d'; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = '#caa63a'; g.lineWidth = 11; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); let x = 34, y = 128, up = true; g.moveTo(x, y);
+    for (let i = 0; i < 7; i++) { y = up ? 64 : 192; g.lineTo(x, y); x += 26; g.lineTo(x, y); up = !up; }
+    g.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  // ---- model ----
+  const mod = new THREE.Group();
+  const L = 2.5, Wd = 1.75, T = 0.12;
+
+  const pcbMat = new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.72, metalness: 0.18 });
+  mod.add(new THREE.Mesh(new THREE.BoxGeometry(L, T, Wd), pcbMat));
+
+  const canL = L * 0.66;
+  const metal = new THREE.MeshStandardMaterial({ color: 0xcfd3d6, roughness: 0.33, metalness: 0.92, envMapIntensity: 1.15 });
+  const top = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.82, map: shieldTexture(), envMapIntensity: 1.0 });
+  const shield = new THREE.Mesh(new THREE.BoxGeometry(canL, 0.24, Wd * 0.92), [metal, metal, top, metal, metal, metal]);
+  shield.position.set(-(L * 0.5 - canL * 0.5 - 0.03), T * 0.5 + 0.12, 0);
+  mod.add(shield);
+
+  const antLen = L - canL - 0.06;
+  const ant = new THREE.Mesh(new THREE.PlaneGeometry(antLen, Wd * 0.9),
+    new THREE.MeshStandardMaterial({ map: antennaTexture(), roughness: 0.5, metalness: 0.35 }));
+  ant.rotation.x = -Math.PI / 2;
+  ant.position.set(L * 0.5 - antLen * 0.5 - 0.03, T * 0.5 + 0.002, 0);
+  mod.add(ant);
+
+  const gold = new THREE.MeshStandardMaterial({ color: 0xcaa63a, roughness: 0.34, metalness: 1.0, envMapIntensity: 1.25 });
+  const padN = 14, padGeo = new THREE.BoxGeometry(0.07, T * 1.12, 0.11);
+  for (let i = 0; i < padN; i++) {
+    const x = -L * 0.5 + 0.16 + i * ((L - 0.32) / (padN - 1));
+    for (const s of [-1, 1]) { const p = new THREE.Mesh(padGeo, gold); p.position.set(x, 0, s * (Wd * 0.5)); mod.add(p); }
+  }
+  const endGeo = new THREE.BoxGeometry(0.11, T * 1.12, 0.07);
+  for (let j = 0; j < 5; j++) { const p = new THREE.Mesh(endGeo, gold); p.position.set(L * 0.5, 0, -Wd * 0.5 + 0.2 + j * ((Wd - 0.4) / 4)); mod.add(p); }
+
+  scene.add(mod);
+
+  // ---- layout ----
+  let camZ = 4.6, baseScale = 1;
+  function resize() {
+    const r = hero.getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
+    const narrow = r.width < 760;
+    camZ = narrow ? 6.0 : 4.6;
+    baseScale = narrow ? 0.72 : 1;
+    camera.position.set(0, 1.5, camZ);
+    camera.lookAt(0, 0, 0);
+    // desktop: board sits right of the copy; mobile: lower, clear of the text
+    mod.position.x = narrow ? 0.15 : Math.min(1.25, r.width / 1400 * 1.25);
+    mod.position.y = narrow ? -1.15 : 0;
+    camera.updateProjectionMatrix();
+  }
+
+  // ---- interaction: drag to rotate ----
+  let targetYaw = -0.55, targetPitch = 0.5, yaw = targetYaw, pitch = targetPitch;
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', function (e) {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    targetYaw += (e.clientX - lastX) * 0.008;
+    targetPitch = Math.max(-0.15, Math.min(1.05, targetPitch + (e.clientY - lastY) * 0.006));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  function end() { dragging = false; }
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+
+  // ---- scroll-through ----
+  let scrollProg = 0;
+  function onScroll() {
+    const r = hero.getBoundingClientRect();
+    scrollProg = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', resize, { passive: true });
+
+  // ---- loop ----
+  let raf = null;
+  function tick() {
+    if (!dragging && !reduce) targetYaw += 0.003;
+    const desiredYaw = targetYaw + scrollProg * Math.PI * 0.9;
+    const desiredPitch = targetPitch + scrollProg * 0.5;
+    yaw += (desiredYaw - yaw) * 0.08;
+    pitch += (desiredPitch - pitch) * 0.08;
+    mod.rotation.y = yaw;
+    mod.rotation.x = pitch * 0.4;
+    mod.scale.setScalar(baseScale * (1 + scrollProg * 0.06));
+    camera.position.z = camZ - scrollProg * 0.4;
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { if (!raf) raf = requestAnimationFrame(tick); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+
+  resize(); onScroll();
+
+  if (reduce) {
+    yaw = targetYaw; pitch = targetPitch;
+    mod.rotation.y = yaw; mod.rotation.x = pitch * 0.4; mod.scale.setScalar(baseScale);
+    renderer.render(scene, camera);
+  } else {
+    start();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.isIntersecting ? start() : stop(); });
+      }, { threshold: 0 }).observe(hero);
+    }
+  }
+})();
+</script>
+
+</body>
+</html>
