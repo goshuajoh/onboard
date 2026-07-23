@@ -823,36 +823,6 @@ import { GLTFLoader } from './vendor/GLTFLoader.js';
   const matGold  = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 1.0, roughness: 0.35, envMapIntensity: 1.25 });
   const matPCB   = new THREE.MeshStandardMaterial({ color: 0x15171a, metalness: 0.25, roughness: 0.72 });
 
-  // ---- ESP32-S3-WROOM-1 shield marking (laser-etch look) ----
-  function markingTexture() {
-    const c = document.createElement('canvas'); c.width = 900; c.height = 900;
-    const g = c.getContext('2d');
-    const ink = 'rgba(46,48,51,0.94)', soft = 'rgba(64,67,70,0.85)';
-    // Espressif signal mark
-    g.save(); g.translate(150, 150);
-    g.fillStyle = ink; g.beginPath(); g.arc(0, 34, 11, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = ink; g.lineWidth = 9; g.lineCap = 'round';
-    for (const r of [30, 52, 74]) { g.beginPath(); g.arc(-6, 40, r, -Math.PI * 0.52, 0.04); g.stroke(); }
-    g.restore();
-    // data-matrix
-    (function (x, y, s) {
-      const n = 12, cell = s / n; g.fillStyle = ink;
-      for (let i = 0; i < n; i++) { g.fillRect(x, y + i * cell, cell, cell); g.fillRect(x + i * cell, y + s - cell, cell, cell); }
-      for (let i = 0; i < n; i++) if (i % 2 === 0) { g.fillRect(x + i * cell, y, cell, cell); g.fillRect(x + s - cell, y + i * cell, cell, cell); }
-      for (let r = 1; r < n - 1; r++) for (let k = 1; k < n - 1; k++) if (Math.random() > 0.48) g.fillRect(x + k * cell, y + r * cell, cell, cell);
-    })(620, 90, 190);
-    g.textAlign = 'left'; g.fillStyle = ink;
-    g.font = '700 62px system-ui,Arial'; g.fillText('ESP32-S3', 300, 130);
-    g.font = '600 46px system-ui,Arial'; g.fillText('WROOM-1', 300, 188);
-    g.fillStyle = soft; g.font = '400 34px system-ui,Arial';
-    g.fillText('FCC ID: 2AC7Z-ESP32S3WROOM1', 130, 470);
-    g.fillText('IC: 21098-ESP32S3WROOM1', 130, 522);
-    g.fillStyle = ink; g.font = '700 40px system-ui,Arial'; g.fillText('CE', 130, 610);
-    g.fillStyle = soft; g.font = '400 30px system-ui,Arial'; g.fillText('MADE IN CHINA', 210, 606);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    return t;
-  }
-
   // ---- model ----
   const mod = new THREE.Group();
   scene.add(mod);
